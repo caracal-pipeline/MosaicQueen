@@ -136,9 +136,7 @@ def create_spectral_slab(images, input_dir, outname, image_type, subimage_dict):
             crpixz_im = hdul[0].header['CRPIX3']
             cdeltz_im = hdul[0].header['CDELT3']
             naxisz_im = hdul[0].header['NAXIS3']
-            z1_im = crvalz_im - (crpixz_im * cdeltz_im)
-            z2_im = crvalz_im + ((naxisz_im - crpixz_im) * cdeltz_im)
-            im_z = np.arange(z1_im,z2_im-cdeltz_im,cdeltz_im)
+            im_z = crvalz_im + cdeltz_im * (np.arange(naxisz_im) - crpixz_im + 1)
 
             ind_subim = [(np.abs(im_z - zmin_subim)).argmin(),(np.abs(im_z - zmax_subim)).argmin()]
             inds = [min(ind_subim),max(ind_subim)]
@@ -149,7 +147,7 @@ def create_spectral_slab(images, input_dir, outname, image_type, subimage_dict):
                 raise ValueError("Requested velocity/frequency range falls outside the range of the input cube {}.".format(os.path.join(input_dir,im)))
 
             else:
-                log.info("    {} channels extracted from {}".format(inds[1]-inds[0]+1, im))
+                log.info("    {} channels (from {} to {} inclusive) extracted from {}".format(inds[1]-inds[0]+1, inds[0], inds[1], im))
             hdul[0].data = hdul[0].data[inds[0]:inds[1]+1,:,:]
             hdul[0].header['CRPIX3'] = 0
             hdul[0].header['CRVAL3'] = im_z[inds[0]]
