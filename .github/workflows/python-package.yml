@@ -23,6 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    env:
+      PIPX_HOME: /tmp/pipx
+      PIPX_BIN_DIR: /tmp/pipx/bin
 
     steps:
       - name: Set up Python ${{ matrix.python-version }}
@@ -33,9 +36,6 @@ jobs:
         uses: abatilo/actions-poetry@v3
         with:
           poetry-version: ${{ env.POETRY_VERSION }}
-        env:
-          PIPX_HOME: /tmp/pipx
-          PIPX_BIN_DIR: /tmp/pipx/bin
       - name: Test poetry
         run: poetry --version
       - name: Checkout source
